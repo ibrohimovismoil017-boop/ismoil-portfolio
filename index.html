@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ISMOIL-PORTFOLIO</title>
+    
+    <!-- Advanced Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/effects/OutlineEffect.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/CustomEase.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.7.0/dist/vanilla-tilt.min.js"></script>
+    <script src="https://unpkg.com/scrollreveal"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+    <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.css" rel="stylesheet">
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ffff;
+            --secondary: #ff00ff;
+            --tertiary: #ffff00;
+            --dark: #0a0a1a;
+            --darker: #050510;
+            --glass-bg: rgba(10, 10, 30, 0.7);
+            --neon-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            --neon-pink: 0 0 20px rgba(255, 0, 255, 0.5);
+            --neon-gold: 0 0 20px rgba(255, 255, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #0a0a2a, #050510);
+            color: white;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* ===== CUSTOM CURSOR ===== */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            mix-blend-mode: difference;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s;
+            box-shadow: var(--neon-shadow);
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.3s;
+            box-shadow: var(--neon-pink);
+        }
+
+        /* ===== 3D CANVAS ===== */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .content {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        section {
+            position: relative;
+            min-height: 100vh;
+            padding: 6rem 4rem;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== NASA STYLE NAVIGATION ===== */
+        .navbar {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            right: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2.5rem;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 50px;
+            z-index: 1000;
+            pointer-events: auto;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            transition: 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(0, 255, 255, 0.15);
+            color: var(--primary);
+            text-shadow: 0 0 10px cyan;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero-title {
+            font-size: clamp(5rem, 15vw, 10rem);
+            font-weight: 900;
+            line-height: 0.9;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        .glitch {
+            position: relative;
+            animation: glitch 3s infinite;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            animation: glitchTop 1s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+            color: var(--secondary);
+        }
+
+        .glitch::after {
+            animation: glitchBottom 1.5s infinite;
+            clip-path: polygon(0 67%, 100% 67%, 100% 100%, 0 100%);
+            color: var(--primary);
+        }
+
+        @keyframes glitchTop {
+            2%, 64% { transform: translate(2px, -2px); }
+            4%, 60% { transform: translate(-2px, 2px); }
+            62% { transform: translate(13px, -1px); }
+        }
+
+        @keyframes glitchBottom {
+            2%, 64% { transform: translate(-2px, 2px); }
+            4%, 60% { transform: translate(2px, -2px); }
+            62% { transform: translate(-13px, 1px); }
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: rgba(10, 10, 30, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 2.5rem;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            pointer-events: auto;
+        }
+
+        .glass-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--neon-shadow);
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .glass-card:hover::before {
+            left: 100%;
+        }
+
+        /* ===== PROJECT CARDS - 4 REAL LOYIHA ===== */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .project-card {
+            background: rgba(20, 20, 50, 0.7);
+            backdrop-filter: blur(20px);
+            border: 2px solid transparent;
+            border-radius: 30px;
+            padding: 2rem;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+            pointer-events: auto;
+            text-decoration: none;
+            color: white;
+            display: block;
+        }
+
+        .project-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+            transform: translateY(-15px) scale(1.02);
+        }
+
+        .project-badge {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            padding: 0.5rem 1.5rem;
+            background: rgba(0, 255, 255, 0.2);
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .project-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .project-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(45deg, white, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .project-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .project-tech {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-tag {
+            padding: 0.4rem 1.2rem;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 30px;
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .project-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .project-link:hover {
+            gap: 1.2rem;
+            text-shadow: 0 0 10px cyan;
+        }
+
+        /* ===== STATS ===== */
+        .stats-container {
+            display: flex;
+            gap: 4rem;
+            margin-top: 4rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 900;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--primary);
+            text-shadow: var(--neon-shadow);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ===== SKILL BARS ===== */
+        .skill-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 1rem 0;
+            border-radius: 3px;
+        }
+
+        .skill-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            position: relative;
+            width: 0;
+            transition: width 1.5s;
+        }
+
+        .skill-bar::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: 0;
+            width: 10px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: var(--neon-shadow);
+        }
+
+        /* ===== BUTTONS ===== */
+        .cyber-btn {
+            position: relative;
+            padding: 1.2rem 3rem;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+            overflow: hidden;
+            pointer-events: auto;
+            border-radius: 50px;
+        }
+
+        .cyber-btn:hover {
+            background: var(--primary);
+            color: black;
+            box-shadow: var(--neon-shadow);
+        }
+
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 4rem 1.5rem;
+            }
+            
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .stats-container {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 2rem;
+            }
+        }
+
+        /* ===== LOADING SCREEN ===== */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10000;
+            transition: opacity 1s;
+        }
+
+        .loader {
+            width: 100px;
+            height: 100px;
+            border: 4px solid transparent;
+            border-top-color: var(--primary);
+            border-bottom-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1.5s infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== LOADING SCREEN ===== -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <h2 style="color: white; margin-top: 3rem; font-size: 3rem; letter-spacing: 10px;">ISMOIL</h2>
+        <p style="color: cyan; margin-top: 1rem;">NEURAL INTERFACE v2.0</p>
+    </div>
+
+    <!-- ===== CUSTOM CURSOR ===== -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+
+    <!-- ===== 3D CANVAS ===== -->
+    <div id="canvas-container"></div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="content" data-scroll-container>
+        <!-- ===== NAVIGATION ===== -->
+        <nav class="navbar">
+            <div class="logo">ISMOIL</div>
+            <div class="nav-links">
+                <a href="#home">HOME</a>
+                <a href="#projects">PROJECTS</a>
+                
+                <a href="#experience">EXPERIENCE</a>
+                <a href="#contact">CONTACT</a>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <span style="color: var(--primary);">EN</span>
+                <span style="color: white;">|</span>
+                <span style="color: var(--secondary);">UZ</span>
+            </div>
+        </nav>
+
+        <!-- ===== HERO SECTION ===== -->
+        <section id="home" style="display: flex; align-items: center;">
+            <div class="container">
+                <div style="max-width: 1000px;">
+                    <span style="color: var(--primary); font-size: 1.2rem; letter-spacing: 8px; display: block; margin-bottom: 2rem;" data-scroll data-scroll-speed="2">
+                        ⚡ NEURAL INTERFACE · 4 REAL PROJECTS ⚡
+                    </span>
+                    
+                    <h1 class="hero-title">
+                        <span class="glitch" data-text="ISMOIL">ISMOIL</span>
+                    </h1>
+                    
+                    <div style="font-size: 2rem; margin: 2rem 0; height: 80px;">
+                        <span id="typed-text" style="color: var(--secondary);"></span>
+                    </div>
+                    
+                    <p style="font-size: 1.3rem; max-width: 700px; margin-bottom: 3rem; opacity: 0.9;" data-scroll data-scroll-speed="0.5">
+                        <span style="color: var(--primary); font-weight: 700;">[ FULL STACK DEVELOPER ]</span><br>
+                        4️⃣ ta real loyiha: Apple Shop, DonoCakes, Adidas, Football Shop. 
+                        10+ mijoz, 50+ mahsulot, 10+ tashrif.
+                    </p>
+                    
+                    <div style="display: flex; gap: 2rem;" data-scroll data-scroll-speed="0.2">
+                        <a href="#projects" class="cyber-btn">
+                            ⟳ LOYIHALAR
+                        </a>
+                        <a href="#contact" class="cyber-btn" style="border-color: var(--secondary); color: var(--secondary);">
+                            ⌂ BOG'LANISH
+                        </a>
+                    </div>
+                    
+                    <!-- STATS -->
+                    <div class="stats-container">
+                        <div class="stat-item" data-scroll data-scroll-speed="1">
+                            <div class="stat-number">4</div>
+                            <div class="stat-label">REAL LOYIHA</div>
+                        </div>
+                        <div class="stat-item" data-scroll data-scroll-speed="1.5">
+                            <div class="stat-number">50+</div>
+                            <div class="stat-label">MAHSULOT</div>
+                        </div>
+                        <div class="stat-item" data-scroll data-scroll-speed="2">
+                            <div class="stat-number">10+</div>
+                            <div class="stat-label">MIJOZ</div>
+                        </div>
+                        <div class="stat-item" data-scroll data-scroll-speed="2.5">
+                            <div class="stat-number">10k+</div>
+                            <div class="stat-label">TASHRIF</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 4 REAL PROJECTS - ISMOIL ===== -->
+        <section id="projects">
+            <div class="container">
+                <h2 style="font-size: 4.5rem; font-weight: 900; margin-bottom: 2rem;" data-scroll data-scroll-speed="1">
+                    <span style="color: transparent; -webkit-text-stroke: 2px var(--primary);">4️⃣ REAL</span>
+                    <span style="color: var(--secondary);">_LOYIHALAR</span>
+                </h2>
+                <p style="font-size: 1.3rem; color: rgba(255,255,255,0.8); margin-bottom: 3rem; max-width: 800px;">
+                    Ismoil tomonidan yaratilgan 4️⃣ ta real veb-sayt. Har biri original dizayn va to'liq funksional.
+                </p>
+                
+                <div class="projects-grid">
+                    <!-- 1. APPLE SHOP - https://apple-shop-ismoil.vercel.app/ -->
+                    <a href="https://apple-shop-ismoil.vercel.app/" target="_blank" class="project-card">
+                        <div class="project-badge">LIVE DEMO</div>
+                        <div class="project-icon">🍎</div>
+                        <div class="project-title">APPLE SHOP</div>
+                        <div class="project-desc">
+                            Apple mahsulotlarining onlayn do'koni. iPhone, MacBook, AirPods, Apple Watch. 
+                            Original mahsulotlar, 1 yil kafolat, tez yetkazib berish.
+                        </div>
+                        <div class="project-tech">
+                            <span class="tech-tag">HTML5</span>
+                            <span class="tech-tag">CSS3</span>
+                            <span class="tech-tag">JavaScript</span>
+                            <span class="tech-tag">Vercel</span>
+                        </div>
+                        <div class="project-link">
+                            <span>apple-shop-ismoil.vercel.app</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <!-- 2. DONOCAKES - https://donocakes.vercel.app/ -->
+                    <a href="https://donocakes.vercel.app/" target="_blank" class="project-card">
+                        <div class="project-badge">LIVE DEMO</div>
+                        <div class="project-icon">🧁</div>
+                        <div class="project-title">DONOCAKES</div>
+                        <div class="project-desc">
+                            Shirinliklar onlayn do'koni. 50+ taom turlari, 1000+ baxtli mijozlar, 
+                            yangi xomashyo, ajoyib dizayn. Shokoladli, mevali, vegan.
+                        </div>
+                        <div class="project-tech">
+                            <span class="tech-tag">HTML5</span>
+                            <span class="tech-tag">CSS3</span>
+                            <span class="tech-tag">Responsive</span>
+                            <span class="tech-tag">Vercel</span>
+                        </div>
+                        <div class="project-link">
+                            <span>donocakes.vercel.app</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <!-- 3. ADIDAS - https://adidas-ismoil.vercel.app/ -->
+                    <a href="https://adidas-ismoil.vercel.app/" target="_blank" class="project-card">
+                        <div class="project-badge">LIVE DEMO</div>
+                        <div class="project-icon">👟</div>
+                        <div class="project-title">ADIDAS</div>
+                        <div class="project-desc">
+                            Adidas sport kiyimlari va poyabzallari. Samba, Stan Smith, AE1 modellari.
+                            Boost texnologiyasi, Primeknit material, 4D boshlar.
+                        </div>
+                        <div class="project-tech">
+                            <span class="tech-tag">HTML5</span>
+                            <span class="tech-tag">CSS3</span>
+                            <span class="tech-tag">Flexbox</span>
+                            <span class="tech-tag">Grid</span>
+                        </div>
+                        <div class="project-link">
+                            <span>adidas-ismoil.vercel.app</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                    
+                    <!-- 4. FOOTBALL SHOP - https://footballshop-ismoil.vercel.app/ -->
+                    <a href="https://footballshop-ismoil.vercel.app/" target="_blank" class="project-card">
+                        <div class="project-badge">LIVE DEMO</div>
+                        <div class="project-icon">⚽</div>
+                        <div class="project-title">FOOTBALL SHOP</div>
+                        <div class="project-desc">
+                            Real Madrid, Barcelona, Manchester United rasmiy mahsulotlari. 
+                            Formalari, to'plari, aksessuarlari va suvenirlari.
+                        </div>
+                        <div class="project-tech">
+                            <span class="tech-tag">HTML5</span>
+                            <span class="tech-tag">CSS3</span>
+                            <span class="tech-tag">Tables</span>
+                            <span class="tech-tag">Vercel</span>
+                        </div>
+                        <div class="project-link">
+                            <span>footballshop-ismoil.vercel.app</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+       
+
+        <!-- ===== EXPERIENCE ===== -->
+        <section id="experience">
+            <div class="container">
+                <h2 style="font-size: 4rem; font-weight: 900; margin-bottom: 3rem;">
+                    <span style="color: var(--tertiary);">TAJRIBA</span>
+                    <span style="color: transparent; -webkit-text-stroke: 2px var(--primary);">_2026</span>
+                </h2>
+                
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    <div class="glass-card" style="display: flex; gap: 2rem; align-items: center;">
+                        <div style="font-size: 3rem; color: var(--primary);">2026</div>
+                        <div>
+                            <h3 style="font-size: 1.8rem; color: var(--primary);">4 TA REAL LOYIHA</h3>
+                            <p style="font-size: 1.2rem; color: rgba(255,255,255,0.8);">Apple Shop, DonoCakes, Adidas, Football Shop</p>
+                            <p style="color: var(--secondary);">Vercel · HTML5 · CSS3 · JavaScript</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card" style="display: flex; gap: 2rem; align-items: center;">
+                        <div style="font-size: 3rem; color: var(--secondary);">2026</div>
+                        <div>
+                            <h3 style="font-size: 1.8rem; color: var(--secondary);">FRONTEND DEVELOPER</h3>
+                            <p style="font-size: 1.2rem; color: rgba(255,255,255,0.8);">10+ kichik loyihalar, portfolio saytlar</p>
+                            <p style="color: var(--primary);">Responsive · Modern CSS · Animations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CONTACT ===== -->
+        <section id="contact">
+            <div class="container">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;">
+                    <div>
+                        <h2 style="font-size: 4rem; font-weight: 900; margin-bottom: 2rem;">
+                            <span style="color: var(--primary);">BOG'LANISH</span><br>
+                            <span style="color: transparent; -webkit-text-stroke: 2px var(--secondary);">_ISMOIL</span>
+                        </h2>
+                        
+                        <p style="font-size: 1.3rem; margin-bottom: 2rem; color: rgba(255,255,255,0.9);">
+                            4️⃣ ta real loyiha · 50+ mahsulot · 10+ mijoz
+                        </p>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2rem;">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span style="color: var(--primary); font-size: 1.5rem;">📧</span>
+                                <span style="font-size: 1.2rem;"> @ibrohimov5055</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span style="color: var(--secondary); font-size: 1.5rem;">📱</span>
+                                <span style="font-size: 1.2rem;">+998 99 901 5055</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <span style="color: var(--tertiary); font-size: 1.5rem;">📍</span>
+                                <span style="font-size: 1.2rem;">Toshkent, O'zbekiston</span>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 2rem;">
+                            <a href="#" style="color: white; font-size: 2rem;"><i class="fab fa-github"></i></a>
+                            <a href="#" style="color: white; font-size: 2rem;"><i class="fab fa-telegram"></i></a>
+                            <a href="#" style="color: white; font-size: 2rem;"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card">
+                        <h3 style="font-size: 2rem; color: var(--primary); margin-bottom: 2rem;">XABAR YUBORISH</h3>
+                        <form id="contactForm">
+                            <input type="text" placeholder="Ismingiz" style="width: 100%; padding: 1rem; margin-bottom: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(0,255,255,0.3); border-radius: 10px; color: white;">
+                            <input type="email" placeholder="Email" style="width: 100%; padding: 1rem; margin-bottom: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(0,255,255,0.3); border-radius: 10px; color: white;">
+                            <textarea rows="4" placeholder="Xabar" style="width: 100%; padding: 1rem; margin-bottom: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(0,255,255,0.3); border-radius: 10px; color: white;"></textarea>
+                            <button type="submit" class="cyber-btn" style="width: 100%;">YUBORISH ⟳</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer style="padding: 3rem; text-align: center; border-top: 1px solid rgba(0,255,255,0.2); margin-top: 4rem;">
+            <div class="container">
+                <p style="color: rgba(255,255,255,0.5); letter-spacing: 4px;">© 2026 ISMOIL · 4 REAL PROJECTS</p>
+                <p style="color: rgba(0,255,255,0.3); margin-top: 1rem;">APPLE SHOP · DONOCAKES · ADIDAS · FOOTBALL SHOP</p>
+                <p style="color: rgba(255,255,255,0.2); margin-top: 1rem;">⚡ NEURAL PORTFOLIO v2.0 · 3D HOLOGRAM ⚡</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // =============================================
+        // ISMOIL · NEURAL PORTFOLIO · 4 REAL PROJECTS
+        // 3D SCENE · HOLOGRAM · INTERACTIVE
+        // =============================================
+
+        // ---------- 1. THREE.JS SCENE ----------
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050510);
+        
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 2, 20);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+        
+        // ---------- 2. CONTROLS (AUTO ROTATE) ----------
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1.0;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+        controls.enableRotate = false;
+        controls.enableKeys = false;
+        
+        // ---------- 3. LIGHTS ----------
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        
+        const light1 = new THREE.PointLight(0x00ffff, 1);
+        light1.position.set(5, 5, 10);
+        scene.add(light1);
+        
+        const light2 = new THREE.PointLight(0xff00ff, 1);
+        light2.position.set(-8, 3, 8);
+        scene.add(light2);
+        
+        const light3 = new THREE.PointLight(0xffff00, 0.5);
+        light3.position.set(0, -5, 15);
+        scene.add(light3);
+        
+        // ---------- 4. CENTRAL CUBE - ISMOIL ----------
+        const cubeGroup = new THREE.Group();
+        
+        // Main wireframe cube
+        const cubeGeo = new THREE.BoxGeometry(2.5, 2.5, 2.5);
+        const cubeMat = new THREE.MeshStandardMaterial({
+            color: 0x00ffff,
+            emissive: 0x0066ff,
+            emissiveIntensity: 0.2,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.3
+        });
+        const cube = new THREE.Mesh(cubeGeo, cubeMat);
+        cubeGroup.add(cube);
+        
+        // Inner sphere
+        const sphereGeo = new THREE.SphereGeometry(1.2, 32, 32);
+        const sphereMat = new THREE.MeshStandardMaterial({
+            color: 0xff00ff,
+            emissive: 0x6600ff,
+            emissiveIntensity: 0.1,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.2
+        });
+        const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+        cubeGroup.add(sphere);
+        
+        scene.add(cubeGroup);
+        
+        // ---------- 5. QUANTUM RINGS ----------
+        const rings = [];
+        for (let i = 0; i < 6; i++) {
+            const ringGeo = new THREE.TorusGeometry(3.5 + i * 0.5, 0.05, 16, 100);
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: i % 2 === 0 ? 0x00ffff : 0xff00ff,
+                emissive: i % 2 === 0 ? 0x00ffff : 0xff00ff,
+                emissiveIntensity: 0.1,
+                transparent: true,
+                opacity: 0.1,
+                side: THREE.DoubleSide,
+                wireframe: true
+            });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.rotation.z = i * 0.3;
+            scene.add(ring);
+            rings.push(ring);
+        }
+        
+        // ---------- 6. FLOATING SPHERES (4 ta - 4 loyiha) ----------
+        const projectSpheres = [];
+        const positions = [
+            { x: 5, y: 1, z: 3, color: 0xff3333 }, // Apple - red
+            { x: -4, y: 2, z: 4, color: 0xff88cc }, // Cakes - pink
+            { x: 3, y: -1, z: 6, color: 0x44aaff }, // Adidas - blue
+            { x: -5, y: 0, z: 5, color: 0x33cc33 }  // Football - green
+        ];
+        
+        positions.forEach((pos, i) => {
+            const geo = new THREE.SphereGeometry(0.4, 32, 32);
+            const mat = new THREE.MeshStandardMaterial({
+                color: pos.color,
+                emissive: pos.color,
+                emissiveIntensity: 0.3,
+                transparent: true,
+                opacity: 0.7
+            });
+            const sphere = new THREE.Mesh(geo, mat);
+            sphere.position.set(pos.x, pos.y, pos.z);
+            scene.add(sphere);
+            projectSpheres.push(sphere);
+        });
+        
+        // ---------- 7. PARTICLES ----------
+        const particleCount = 2000;
+        const particleGeo = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount * 3);
+        
+        for (let i = 0; i < particleCount * 3; i += 3) {
+            particlePositions[i] = (Math.random() - 0.5) * 50;
+            particlePositions[i+1] = (Math.random() - 0.5) * 50;
+            particlePositions[i+2] = (Math.random() - 0.5) * 50 - 20;
+        }
+        
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        const particleMat = new THREE.PointsMaterial({
+            color: 0x00ffff,
+            size: 0.1,
+            transparent: true,
+            blending: THREE.AdditiveBlending
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        scene.add(particles);
+        
+        // ---------- 8. GRID ----------
+        const gridHelper = new THREE.GridHelper(40, 20, 0x00ffff, 0x336699);
+        gridHelper.position.y = -2;
+        scene.add(gridHelper);
+        
+        // ---------- 9. ANIMATION ----------
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotate cube
+            cubeGroup.rotation.x += 0.002;
+            cubeGroup.rotation.y += 0.003;
+            
+            // Rotate rings
+            rings.forEach((ring, i) => {
+                ring.rotation.y += 0.0005 * (i + 1);
+                ring.rotation.x += 0.0003 * (i + 1);
+            });
+            
+            // Float project spheres
+            projectSpheres.forEach((sphere, i) => {
+                sphere.position.y += Math.sin(Date.now() * 0.001 + i) * 0.005;
+            });
+            
+            // Rotate particles
+            particles.rotation.y += 0.0002;
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // ---------- 10. RESIZE ----------
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // ---------- 11. TYPED.JS ----------
+        const typed = new Typed('#typed-text', {
+            strings: [
+                'FULL STACK DEVELOPER',
+                '4 REAL PROJECTS',
+                'APPLE SHOP',
+                'DONOCAKES',
+                'ADIDAS',
+                'FOOTBALL SHOP'
+            ],
+            typeSpeed: 60,
+            backSpeed: 40,
+            backDelay: 2000,
+            loop: true
+        });
+        
+        // ---------- 12. VANILLA TILT ----------
+        VanillaTilt.init(document.querySelectorAll('.glass-card, .project-card'), {
+            max: 8,
+            speed: 400,
+            glare: true,
+            'max-glare': 0.3
+        });
+        
+        // ---------- 13. SCROLL REVEAL ----------
+        ScrollReveal().reveal('.glass-card, .project-card, .stat-item', {
+            delay: 200,
+            distance: '50px',
+            duration: 1000,
+            origin: 'bottom',
+            interval: 100
+        });
+        
+        // ---------- 14. CURSOR ----------
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursorFollower');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+            follower.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+        });
+        
+        // ---------- 15. LOCOMOTIVE SCROLL ----------
+        const scroll = new LocomotiveScroll({
+            el: document.querySelector('[data-scroll-container]'),
+            smooth: true,
+            multiplier: 0.8
+        });
+        
+        // ---------- 16. LOADING SCREEN ----------
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 1000);
+            }, 2500);
+        });
+        
+        // ---------- 17. FORM HANDLER ----------
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('✅ Xabaringiz uchun rahmat, Ismoil! Tez orada javob beramiz.');
+        });
+        
+        // ---------- 18. CONSOLE ----------
+        console.log('%c🚀 ISMOIL · NEURAL PORTFOLIO', 'font-size: 30px; color: cyan;');
+        console.log('%c📱 4 REAL PROJECTS:', 'font-size: 20px; color: magenta;');
+        console.log('🍎 Apple Shop: https://apple-shop-ismoil.vercel.app/');
+        console.log('🧁 DonoCakes: https://donocakes.vercel.app/');
+        console.log('👟 Adidas: https://adidas-ismoil.vercel.app/');
+        console.log('⚽ Football Shop: https://footballshop-ismoil.vercel.app/');
+        
+        // =============================================
+        // ISMOIL · 4 REAL LOYIHA · 3D HOLOGRAM
+        // =============================================
+    </script>
+</body>
+</html>
